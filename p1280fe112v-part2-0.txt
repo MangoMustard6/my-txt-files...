@@ -6,6 +6,7 @@ t={or:{arg:1}|0.85}
 t2=$(awk -v t="$t" 'BEGIN\u007b printf "%.4f", t/2\u007d')
 
 magick hald:4 -modulate 100,100,%[fx:54/1.8+100] hslhue_54.ppm
+magick hald:4 -modulate 100,100,%[fx:21.6/1.8+100] hslhue_21_6.ppm
 magick hald:4 -modulate 100,100,%[fx:180/1.8+100] hslhue_180.ppm
 magick hald:4 -modulate 100,100,%[fx:126/1.8+100] hslhue_126.ppm
 magick hald:4 -modulate 100,100,%[fx:-54/1.8+100] hslhue_-54.ppm
