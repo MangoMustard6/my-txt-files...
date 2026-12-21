@@ -1,0 +1,35 @@
+{set:code|load {iv}
+mkdir -p ./output
+
+s={or:{arg:0}|1.85}
+t={or:{arg:1}|0.85}
+t2=$(awk -v t="$t" 'BEGIN\u007b printf "%.4f", t/2\u007d')
+
+magick hald:4 -modulate 100,100,%[fx:54/1.8+100] hslhue_54.ppm
+magick hald:4 -modulate 100,100,%[fx:180/1.8+100] hslhue_180.ppm
+magick hald:4 -modulate 100,100,%[fx:126/1.8+100] hslhue_126.ppm
+magick hald:4 -modulate 100,100,%[fx:-54/1.8+100] hslhue_-54.ppm
+
+ww=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=nw=1:nk=1 $FILE_1)
+hh=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of default=nw=1:nk=1 $FILE_1)
+
+ffmpeg -nostdin -loglevel error -y -stream_loop -1 -i $FILE_1 -ss $s -t $t -c:v ffv1 -c:a pcm_s16le 00.avi
+ffmpeg -i 00.avi -vf "movie=hslhue_54.ppm,[in]haldclut,format=yuv420p" -af "rubberband=pitch=2^(1/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t -c:v ffv1 -c:a pcm_s16le 1.avi
+ffmpeg -i 00.avi -vf "movie=hslhue_180.ppm,[in]haldclut,format=yuv420p" -af "rubberband=pitch=2^(-2/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t -c:v ffv1 -c:a pcm_s16le 2.avi
+ffmpeg -i 1.avi -t $t2 -c:v ffv1 -c:a pcm_s16le 3a.avi
+ffmpeg -i 00.avi -vf "movie=hslhue_126.ppm,[in]haldclut,hflip,format=yuv420p" -af "rubberband=pitch=2^(3/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t2 -c:v ffv1 -c:a pcm_s16le 3b.avi
+ffmpeg -i 00.avi -vf "movie=hslhue_-54.ppm,[in]haldclut,format=yuv420p" -af "rubberband=pitch=2^(-1/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t -c:v ffv1 -c:a pcm_s16le 4.avi
+ffmpeg -i 2.avi -vf "negate,format=yuv420p" -af "rubberband=pitch=2^(-2/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t -c:v ffv1 -c:a pcm_s16le 5.avi
+ffmpeg -i 4.avi -t $t2 -c:v ffv1 -c:a pcm_s16le 6a.avi
+ffmpeg -i 1.avi -vf hflip -t $t2 -c:v ffv1 -c:a pcm_s16le 6b.avi
+echo "file 00.avi
+file 1.avi
+file 2.avi
+file 3a.avi
+file 3b.avi
+file 2.avi
+file 4.avi
+file 5.avi
+file 6a.avi
+file 6b.avi" > conc.txt
+ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "conc.txt" -vf scale=$ww:$hh,setsar=1 -preset ultrafast -pix_fmt yuv420p ./output/prev1280112v.mp4 |& tee -a} {sh:{traversejson:[0]|[{replace:\\\\u|\u|{replace:\\r||{jsonify:{get:code}}}}]}}
