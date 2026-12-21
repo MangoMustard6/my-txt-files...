@@ -36,9 +36,10 @@ ffmpeg -i 2.avi -vf hflip -t $t2 -c:v ffv1 -c:a pcm_s16le 12.avi
 ffmpeg -i 00.avi -vf "movie=hslhue_230_4.ppm,[in]haldclut,format=yuv420p,format=yuv444p16le,geq='st(0,X+0.5-W/2);st(1,Y+0.5-H/2);st(2,hypot(ld(0)/(W/2),ld(1)/(H/2)));st(3,if(lt(ld(2),1),pow(ld(2),11/90*10),1));p(clip(W/2+ld(0)*ld(3)-0.5,0,W-1),clip(H/2+ld(1)*ld(3)-0.5,0,H-1))',format=yuv420p" -af "rubberband=pitch=2^(-8/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t3 -c:v ffv1 -c:a pcm_s16le 13.avi
 ffmpeg -i 00.avi -vf "colorchannelmixer=.299:.587:.114:0:.299:.587:.114:0:.299:.587:.114:0,curves=r='0.0627/1 0.2775/1 0.4922/1 0.7069/0.5 0.9216/0':g='0.0627/1 0.2775/1 0.4922/1 0.7069/0.5 0.9216/0':b='0.0627/0 0.2775/0.5 0.4922/1 0.7069/0.5 0.9216/0':interp=pchip,format=yuv420p" -af "rubberband=pitch=2^(-3/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t4 -c:v ffv1 -c:a pcm_s16le 14.avi
 ffmpeg -i 13.avi -t $t4 -c:v ffv1 -c:a pcm_s16le 15.avi
-ffmpeg -i 00.avi -vf "colorchannelmixer=.299:.587:.114:0:.299:.587:.114:0:.299:.587:.114:0,curves=r='0.0627/0 0.2775/0.24902 0.4922/0.49804 0.7069/0.74902 0.9216/1':g='0.0627/1 0.2775/0.5 0.4922/0 0.7069/0.5 0.9216/1':b='0.0627/0 0.2775/0.5 0.4922/1 0.7069/1 0.9216/1':interp=pchip,format=yuv420p" -af "rubberband=pitch=2^(-1/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t4 -c:v ffv1 -c:a pcm_s16le 16.avi
+ffmpeg -i 00.avi -vf "colorchannelmixer=.299:.587:.114:0:.299:.587:.114:0:.299:.587:.114:0,curves=r='0.0627/0 0.2775/0.24902 0.4922/0.49804 0.7069/0.74902 0.9216/1':g='0.0627/1 0.2775/0.5 0.4922/0 0.7069/0.5 0.9216/1':b='0.0627/0 0.2775/0.5 0.4922/1 0.7069/1 0.9216/1':interp=pchip,format=yuv420p" -af "rubberband=pitch=2^(-1/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t3 -c:v ffv1 -c:a pcm_s16le 16.avi
 ffmpeg -i 4.avi -vf hflip,format=yuv420p -af "rubberband=pitch=2^(-2/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t4 -c:v ffv1 -c:a pcm_s16le 17.avi
 ffmpeg -i 00.avi -vf "movie=sce.ppm,[in]haldclut,format=yuv420p,format=yuv444p16le,geq='st(0,X+0.5-W/2);st(1,Y+0.5-H/2);st(2,hypot(ld(0)/(W/2),ld(1)/(H/2)));st(3,if(lt(ld(2),1),pow(ld(2),11/90*10),1));p(clip(W/2+ld(0)*ld(3)-0.5,0,W-1),clip(H/2+ld(1)*ld(3)-0.5,0,H-1))',format=yuv420p" -af "rubberband=pitch=2^(-5/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t4 -c:v ffv1 -c:a pcm_s16le 18.avi
+ffmpeg -i 00.avi -vf "movie=hslhue_180.ppm,[in]haldclut,negate[a];movie=hslhue_54.ppm,[a]haldclut,format=yuv420p" -af "rubberband=pitch=2^(-6/12):window=short:transients=mixed:detector=soft:channels=together:pitchq=consistency" -t $t3 -c:v ffv1 -c:a pcm_s16le 19.avi
 echo "file 00.avi
 file 1.avi
 file 2.avi
@@ -70,5 +71,6 @@ file 14.avi
 file 15.avi
 file 16.avi
 file 17.avi
-file 18.avi" > conc.txt
+file 18.avi
+file 19.avi" > conc.txt
 ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "conc.txt" -vf scale=$ww:$hh,setsar=1 -preset ultrafast -pix_fmt yuv420p ./output/prev1280112vp2.mp4 |& tee -a} {sh:{traversejson:[0]|[{replace:\\\\u|\u|{replace:\\r||{jsonify:{get:code}}}}]}}
